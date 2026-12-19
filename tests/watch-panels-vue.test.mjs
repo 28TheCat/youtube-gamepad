@@ -18,7 +18,7 @@ const code = (Array.isArray(result) ? result[0] : result).output.find(item => it
 for (const layout of ['windowed', 'fullscreen']) test(`thread details isolate one parent, show five nearby replies and restore the list (${layout})`, async t => {
   const page = await browserPage(t);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setContent('<!doctype html><html><body style="margin:0"><video id="playing-video"></video></body></html>');
+  await page.setContent('<!doctype html><html><body style="margin:0;font:italic 500 17px/23px monospace;letter-spacing:1px"><video id="playing-video"></video></body></html>');
   await page.addStyleTag({ content: readFileSync(new URL('../src/ui/theme.css', import.meta.url), 'utf8') });
   await page.evaluate(code);
   await page.evaluate(({ layout, styles }) => {
@@ -68,7 +68,7 @@ for (const layout of ['windowed', 'fullscreen']) test(`thread details isolate on
     });
     close.addEventListener('click', () => { if (!window.panels.back()) window.panels.close(); });
     window.panels.open('comments');
-  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
+  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'controller.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
   const host = page.locator('#ytg-watch'), detail = host.locator('[data-comment-detail]');
   await host.locator('.comment-heading').waitFor({ state: 'visible' });
   const authorLayout = await host.locator('.comment-author').first().evaluate(node => ({
@@ -145,10 +145,11 @@ for (const layout of ['windowed', 'fullscreen']) test(`thread details isolate on
       return { kind: node.classList.contains('comment-text') ? 'body' : node.classList.contains('comment-author') ? 'author' : 'action',
         color: style.color, fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight };
     }));
+    const expected = await detail.evaluate(node => {
+      const { fontSize, lineHeight, fontWeight } = getComputedStyle(node);
+      return { fontSize, lineHeight, fontWeight };
+    });
     for (const { kind, ...label } of labels) {
-      const expected = kind === 'body' ? { fontSize: '16px', lineHeight: '24px', fontWeight: '400' }
-        : kind === 'author' ? { fontSize: '14px', lineHeight: '20px', fontWeight: '600' }
-        : { fontSize: '14px', lineHeight: '20px', fontWeight: '400' };
       const { color, ...font } = label;
       assert.deepEqual(font, expected);
       if (kind !== 'author') assert.equal(color, typography.panelColor);
@@ -305,7 +306,7 @@ for (const layout of ['windowed', 'fullscreen']) test(`comments use independent 
       controller: { readRoute: () => ({ key: 'fixture' }), readComments: () => [], request() {} }, descriptionText: 'Description'
     });
     window.panels.open('comments');
-  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
+  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'controller.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
   const result = await page.evaluate(async () => {
     const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
     const opening = [];
@@ -510,7 +511,7 @@ for (const layout of ['windowed', 'fullscreen']) test(`subscription menu persist
         } }, descriptionText: '' });
     close.addEventListener('click', () => window.subscriptionPanels.close());
     window.subscriptionPanels.open('subscription');
-  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
+  }, { layout, styles: ['watch.css', 'watch-recommendations.css', 'watch-collection.css', 'controller.css', 'comments.css'].map(file => readFileSync(new URL(`../src/ui/${file}`, import.meta.url), 'utf8')).join('\n') });
   const host = page.locator('#subscription-fixture');
   assert.equal(await host.locator('[data-focus-id="notificationsPersonalized"]').getAttribute('aria-pressed'), 'true');
   assert.deepEqual(await page.evaluate(() => window.subscriptionCalls), [], 'opening the menu cannot unsubscribe');

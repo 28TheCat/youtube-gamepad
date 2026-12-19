@@ -7,7 +7,9 @@ const { t } = useI18n();
 const props = defineProps<{ row: WatchSnapshot['row']; adjusting: boolean; canSeek: boolean; windowed: boolean; hasRecommendations: boolean; focusLabel: string; controllerStyle: ControllerStyle }>();
 const entries = computed(() => {
   if (props.row === 'progress') return props.canSeek
-    ? (props.adjusting ? [['← / →', 'Seek'], ['A', 'Finish adjusting'], ['B', 'Back to timeline']] : [['A', 'Adjust position'], ['B', props.windowed ? 'Back to player' : 'Back to controls']]) : [['B', 'Back']];
+    ? (props.adjusting ? [['← / →', 'Seek'], ['A', 'Finish adjusting'], ['B', 'Back to timeline']]
+      : props.windowed ? [['A', 'Adjust position'], ['B', 'Back to player']]
+      : [['← / →', 'Seek'], ['↓', 'Back to controls'], ['↑', 'Hide controls']]) : [['B', 'Back']];
   if (props.row === 'recommendations') return [...(props.hasRecommendations ? [['↑ / ↓ / ← / →', 'Select video'], ['A', 'Play']] : []), ['B', props.windowed ? 'Back to player' : 'Back to controls'], ['Start', 'Menu']];
   if (props.row === 'player') return [['A', 'Enter fullscreen'], ['B', 'Back'], ['Start', 'Menu']];
   if (props.row === 'metadata') return [['A', 'Video description'], ['B', 'Back to player']];

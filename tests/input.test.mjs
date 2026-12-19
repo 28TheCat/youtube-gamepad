@@ -341,10 +341,44 @@ test('deadzone and held direction repeat', () => {
   s.pad.axes[0] = .8; s.tick(10); s.tick(100); s.tick(360); s.tick(500);
   assert.deepEqual(s.actions, ['right', 'right', 'right']);
 });
+test('home D-pad taps respond immediately and holds repeat after 350 ms at 140 ms intervals', () => {
+  const s = setup();
+  s.pad.buttons[13].pressed = true; s.tick(0); s.tick(150); s.tick(349);
+  assert.deepEqual(s.actions, ['down']);
+  s.tick(350); s.tick(489);
+  assert.deepEqual(s.actions, ['down', 'down']);
+  s.tick(490);
+  s.pad.buttons[13].pressed = false; s.tick(500);
+  s.pad.buttons[13].pressed = true; s.tick(510);
+  assert.deepEqual(s.actions, ['down', 'down', 'down', 'down']);
+});
+
+test('home shallow tilts move once and easing off a deep tilt stops repeats', () => {
+  for (const rightHandMode of [false, true]) {
+    const s = setup(), axis = rightHandMode ? 2 : 0;
+    s.window.YTGamepadInput.configure({ rightHandMode }); s.tick(0);
+    s.pad.axes[axis] = .5; s.tick(10); s.tick(360); s.tick(900);
+    assert.deepEqual(s.actions, ['right']);
+    s.pad.axes[axis] = .85; s.tick(920);
+    s.pad.axes[axis] = .45; s.tick(1100);
+    assert.deepEqual(s.actions, ['right', 'right']);
+  }
+});
+
+test('home respects slower custom timing and preserves menu repeat settings', () => {
+  const s = setup();
+  s.window.YTGamepadInput.configure({ repeatDelay: 500, repeatInterval: 200 }); s.tick(0);
+  s.pad.buttons[12].pressed = true; s.tick(10); s.tick(360); s.tick(510); s.tick(650); s.tick(710);
+  assert.deepEqual(s.actions, ['up', 'up', 'up']);
+  const menu = setup(undefined, undefined, undefined, undefined, undefined, () => 'menu:main');
+  menu.pad.axes[0] = .5; menu.tick(0); menu.tick(150); menu.tick(230);
+  assert.deepEqual(menu.actions, ['right', 'right', 'right']);
+});
+
 test('diagonal stick jitter preserves direction and repeat timing while deliberate turns respond immediately', () => {
   for (const rightHandMode of [false, true]) {
     for (const sign of [-1, 1]) {
-      const s = setup(), axis = rightHandMode ? 2 : 0;
+      const s = setup({ pathname: '/results' }), axis = rightHandMode ? 2 : 0;
       const horizontal = sign > 0 ? 'right' : 'left', vertical = sign > 0 ? 'down' : 'up';
       s.window.YTGamepadInput.configure({ rightHandMode, repeatDelay: 150, repeatInterval: 80 });
       s.tick(0);

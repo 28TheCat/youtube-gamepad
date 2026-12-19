@@ -208,6 +208,9 @@ export let YTGamepadInput: InputModule | undefined, YTGamepadInputModule!: Modul
       }
     }
     let direction = pressed.has(12) ? 'up' : pressed.has(13) ? 'down' : pressed.has(14) ? 'left' : pressed.has(15) ? 'right' : '';
+    const home = globalThis.location?.pathname === '/' && !searchOpen && (!context || context === 'page');
+    // On the home grid a shallow tilt selects once. The D-pad always supports holding.
+    const canRepeatDirection = !home || !!direction || Math.max(Math.abs(x), Math.abs(y)) >= .65;
     if (!direction && Math.max(Math.abs(x), Math.abs(y)) > (heldDirection || directionNeedsNeutral ? releaseZone : settings.deadzone)) {
       const horizontal = heldDirection === 'left' || heldDirection === 'right';
       const strengths: Record<string, number> = { left: -x, right: x, up: -y, down: y };
@@ -222,13 +225,14 @@ export let YTGamepadInput: InputModule | undefined, YTGamepadInputModule!: Modul
       if (!direction) directionNeedsNeutral = false;
     } else if (direction !== heldDirection) {
       heldDirection = direction;
-      nextRepeat = time + settings.repeatDelay;
+      nextRepeat = time + (home ? Math.max(350, settings.repeatDelay) : settings.repeatDelay);
       if (direction) {
         emit(direction, 'press');
         if (!stillOwnsInput()) return;
       }
-    } else if (direction && time >= nextRepeat) {
-      emit(direction, 'repeat'); nextRepeat = time + settings.repeatInterval;
+    } else if (direction && canRepeatDirection && time >= nextRepeat) {
+      emit(direction, 'repeat');
+      nextRepeat = time + (home ? Math.max(140, settings.repeatInterval) : settings.repeatInterval);
       if (!stillOwnsInput()) return;
     }
     if (Math.abs(scrollY) <= releaseZone) scrollNeedsNeutral = false;

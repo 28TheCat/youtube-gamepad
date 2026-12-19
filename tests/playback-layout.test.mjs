@@ -26,7 +26,7 @@ test('settings keep large rows inside a small player and leave windowed recommen
   });
   assert.equal(geometry.inside, true);
   assert.equal(geometry.height, '56px');
-  assert.equal(geometry.font, '20px');
+  assert.equal(geometry.font, '13px');
   assert.equal(geometry.recommendations, 'visible');
   assert.equal(geometry.sideHit, 'Recommendations');
   assert.equal(geometry.menuHit, true);

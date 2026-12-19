@@ -66,7 +66,7 @@ test('finite live metadata and unknown durations do not invent a DVR window', ()
   assert.equal(s.site.readPlayback().video.timeline.isLive, false);
 });
 
-function setup(integrated = false, inputMode = 'gamepad') {
+function setup(integrated = false, inputMode = 'gamepad', layout) {
   let shadow, frame, clicks = 0, now = 0, clockRegistrations = 0;
   const frames = [];
   const requestFrame = callback => { frames.push(callback); return frames.length; };
@@ -103,7 +103,7 @@ function setup(integrated = false, inputMode = 'gamepad') {
   const document = {
     addEventListener: listen,
     createElement: node, createElementNS: (_ns, tag) => node(tag), body: node('body'),
-    documentElement: { style: { getPropertyValue: () => '', setProperty() {} }, dataset: {}, getAttribute: () => null, removeAttribute() {}, append() {}, classList: { contains: name => classes.has(name), add: name => classes.add(name), remove: name => classes.delete(name), toggle(name, value) { value ? classes.add(name) : classes.delete(name); } } },
+    documentElement: { style: { getPropertyValue: () => '', setProperty() {} }, dataset: layout ? { ytgPlaybackLayout: layout } : {}, getAttribute: () => null, removeAttribute() {}, append() {}, classList: { contains: name => classes.has(name), add: name => classes.add(name), remove: name => classes.delete(name), toggle(name, value) { value ? classes.add(name) : classes.delete(name); } } },
     querySelector(selector) {
       if (selector === '#movie_player') return { getPlayerResponse: () => ({ videoDetails: { videoId: 'current', channelId: 'UCcreator', title: '当前视频', author: '测试频道', shortDescription: '视频说明', viewCount: '123' } }) };
       if (selector.startsWith('video')) return video;
@@ -128,7 +128,7 @@ function setup(integrated = false, inputMode = 'gamepad') {
     },
     observePlayback(playback) { document.documentElement.classList.toggle('ytg-settings-open', this.state.enabled && playback.settingsOpen); },
     prepareVideo(href) { actions.push(href); },
-    perform(action) { actions.push(action); if (action === 'playPause') video.paused = !video.paused; if (action === 'seekForward') video.currentTime += 10; return true; }
+    perform(action) { actions.push(action); if (action === 'playPause') video.paused = !video.paused; if (action === 'seekForward') video.currentTime += 10; if (action === 'seekBack') video.currentTime -= 10; return true; }
   };
   runInNewContext(['src/app/route-state.ts', 'src/app/state-machine.ts', 'src/navigation/focus.ts', 'src/ui/styles.ts', 'src/ui/watch-view.ts', 'src/ui/watch-panels.ts', 'src/playback/watch.ts'].map(file => moduleSource(file)).join('\n'), {
     window, document, location, URL, URLSearchParams, Date: { now: () => now }, getComputedStyle: () => ({ display: 'block' }), requestAnimationFrame: requestFrame, setTimeout: () => 1, clearTimeout() {}, setInterval: setClock, clearInterval: clearClock,
@@ -243,17 +243,20 @@ test('directional focus and page refresh do not read playback; media refresh doe
   assert.equal(pages, 1); assert.equal(playback, 1);
 });
 
-test('progress requires A to adjust and A ends adjustment without hiding controls', () => {
-  const s = setup(); s.watch.show();
-  s.watch.handle('right'); assert.equal(s.watch.state.index, 5); assert.equal(s.video.currentTime, 10);
+test('fullscreen progress seeks directly and still supports explicit adjustment', () => {
+  const s = setup(false, 'gamepad', 'fullscreen');
+  s.watch.show();
+  const play = s.watch.state.index;
+  s.watch.handle('right'); assert.equal(s.watch.state.index, play + 1); assert.equal(s.video.currentTime, 10);
   s.watch.handle('up'); assert.equal(s.watch.state.row, 'progress');
-  s.watch.handle('right'); assert.equal(s.video.currentTime, 10);
+  s.watch.handle('right'); assert.equal(s.video.currentTime, 20);
+  s.watch.handle('left'); assert.equal(s.video.currentTime, 10);
   s.watch.handle('confirm'); assert.equal(s.watch.state.adjusting, true);
   s.watch.handle('right'); assert.equal(s.video.currentTime, 20);
   s.watch.handle('down'); assert.equal(s.watch.state.row, 'progress');
   s.watch.handle('confirm'); assert.equal(s.watch.state.adjusting, false);
   assert.equal(s.watch.state.mode, 'controls');
-  s.watch.handle('down'); assert.equal(s.watch.state.row, 'controls'); assert.equal(s.watch.state.index, 5);
+  s.watch.handle('down'); assert.equal(s.watch.state.row, 'controls'); assert.equal(s.watch.state.index, play + 1);
   s.watch.handle('left');
   s.watch.handle('confirm'); assert.equal(s.video.paused, true);
 });
@@ -599,6 +602,15 @@ test('current-route recommendations remain available while video metadata still 
   assert.equal(page.recommendationsLoading, false);
 });
 
+
+test('fullscreen confirm toggles playback without opening controls', () => {
+  const s = setup(true);
+  for (const paused of [true, false]) {
+    s.adapter.interceptAction('confirm');
+    assert.equal(s.video.paused, paused);
+    assert.equal(s.watch.state.mode, 'playback');
+  }
+});
 
 test('left and right in playback seek directly while keeping controls hidden', () => {
   for (const [action, expected] of [['left', 0], ['right', 20]]) {

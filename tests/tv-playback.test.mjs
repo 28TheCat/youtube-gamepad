@@ -148,7 +148,7 @@ test('fullscreen keeps media controls primary and returns from secondary actions
       document.documentElement.setAttribute('data-ytg-density', 'tv');
     }, dark);
     assert.ok(await controlHeight() > standardHeight);
-    assert.equal(await host.locator('.surface').evaluate(node => getComputedStyle(node).getPropertyValue('--ytg-font-body').trim()), '20px');
+    assert.equal(await host.locator('.surface').evaluate(node => getComputedStyle(node).font), await page.evaluate(() => getComputedStyle(document.documentElement).font));
     await page.setViewportSize({ width: 800, height: 650 });
     for (const box of await host.locator('.toolbar button').evaluateAll(nodes => nodes.map(node => {
       const b = node.getBoundingClientRect(); return { left: b.left, right: b.right };

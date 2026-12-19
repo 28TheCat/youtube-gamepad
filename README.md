@@ -55,8 +55,8 @@ MAIN world 脚本通过 Manifest V3 静态声明加载，避免手动插入脚�
 
 视频作为全屏背景，顶部展示标题、频道和观看次数；下方是独立进度条及频道头像、说明、订阅、快退、播放、快进、点赞、点踩、评论、保存、字幕、设置按钮。播放按钮居中放大，进度条上方左侧显示当前时间、右侧显示总时长。默认只露出部分推荐卡片，下键进入推荐区后展开完整卡片。视频内容、字幕和原播放器设置仍由 YouTube 提供。
 
-- 上键唤出控制栏，默认选中播放按钮。按钮区左右移动，上键进入进度条，下键进入推荐。进度条未处于调整状态时，再按上键收起面板，回到纯播放。各区保留自己的选择，返回按钮区恢复之前的按钮。
-- 进度条先按 A 开始调整，左右调整 10 秒；A 结束调整并保留进度条焦点，B 先退出调整，再按 B 回按钮区。直播或未知时长不执行固定进度跳转。
+- 全屏且控件隐藏时，A 暂停或继续，左右键快退或快进，下键直接进入推荐。上键唤出控制栏，默认选中播放按钮。按钮区左右移动，上键进入进度条，下键进入推荐。进度条未处于调整状态时，再按上键收起面板，回到纯播放。各区保留自己的选择，返回按钮区恢复之前的按钮。
+- 全屏选中进度条后，左右键直接跳转 10 秒，下键回到原按钮。也可按 A 锁定进度条，再按 A 或 B 解除锁定。窗口模式仍需按 A 开始调整。直播或未知时长不执行固定进度跳转。
 - 推荐区左右选择，A 使用原视频链接播放，B / 上键回按钮区。连续播放推荐后退出视频，返回最初的列表；刷新后不保留这段浏览记录。
 - 设置使用原播放器菜单，B 从子菜单回主菜单，再关闭设置并恢复设置按钮。不会因关闭设置而退出视频。
 - 评论在右侧面板展示，视频缩小到左侧。评论、回复及分页通过当前页面会话调用 YouTube.js 接口获取，不扫描或滚动原生评论区。上下逐条阅读，长评论先滚动完整正文，A 展开回复；加载更多按钮请求接口续页。加载中阻止重复请求，失败保留已有内容并支持重试；切换视频取消旧请求。每视频最多展示 100 条评论，每线程最多 100 条回复，全部线程共用 200 条回复预算。B 关闭并恢复评论按钮。当前不支持发表评论、发送回复和切换评论排序；读取速度与可用内容受网站接口影响。
@@ -75,7 +75,7 @@ MAIN world 脚本通过 Manifest V3 静态声明加载，避免手动插入脚�
 
 输入优先级和逐层返回保持现有行为，真实 Escape 与手柄 B 都逐层返回。导航期间重复输入会被阻止；自动隐藏必须同时满足播放、空闲、控制栏区域和没有临时层等条件。`YTGamepadCoordinator.interactionState` 提供完整状态快照，纯转换可脱离网页重放和测试。
 
-焦点与状态：当前页面保留侧栏底色；字幕、订阅、点赞等已开启状态显示勾选标记；手柄焦点使用外框，互不覆盖。滑块调整中使用黄色外框及操作提示，方向键只在调整中改变数值。搜索或设置关闭后恢复入口焦点；目标已移除时沿用同区域邻项与默认项的恢复规则。
+焦点与状态：当前页面保留侧栏底色；字幕、订阅、点赞等已开启状态显示勾选标记；手柄焦点使用外框，互不覆盖。滑块调整中使用黄色外框及操作提示。搜索或设置关闭后恢复入口焦点；目标已移除时沿用同区域邻项与默认项的恢复规则。
 
 ### 右手单手操作预设
 
@@ -135,8 +135,8 @@ MAIN scripts load through static Manifest V3 declarations. The background servic
 
 Video fills the background, with title, channel and view count above independent progress and playback controls. Recommendations expand when selected. YouTube supplies video, captions and native player settings.
 
-- Up shows controls with play selected. Left/right move between buttons, up enters progress and down enters recommendations. Each region remembers its selection.
-- On progress, A starts adjustment, left/right seek 10 seconds and A finishes. B exits adjustment before returning to buttons. Live or unknown-duration media skip fixed seeking.
+- With fullscreen controls hidden, A pauses or resumes, left/right seek and down opens recommendations. Up shows controls with play selected. Left/right move between buttons, up enters progress and down enters recommendations. Each region remembers its selection.
+- On the fullscreen timeline, left/right seek 10 seconds and down returns to the previous button. A optionally locks focus to the timeline until A or B is pressed. In windowed mode, press A before seeking. Live or unknown-duration media skip fixed seeking.
 - Recommendations use their original video links. B or up returns to buttons. Leaving a chain of recommendations returns to the original list. Refresh clears this history.
 - Native settings return one submenu at a time, restoring the settings button.
 - Comments appear beside the video. YouTube.js fetches comments, replies and pagination through the page session. Long comments scroll before selection advances. A expands replies and B restores the comments button. Limits are 100 comments per video, 100 replies per thread and 200 replies overall. Loading blocks duplicates, failures retain content and allow retry, and video changes cancel previous requests.

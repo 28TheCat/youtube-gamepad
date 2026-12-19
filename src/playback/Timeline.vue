@@ -37,7 +37,7 @@ const vProgressLabel: Directive<HTMLElement, boolean> = {
   updated(node, binding) { if (binding.value !== binding.oldValue) label(node, binding.value); }
 };
 function label(node: HTMLElement, adjusting: boolean) {
-  props.controllerStyle.bind(node, adjusting ? 'Playback position, adjusting. Left / right to seek, A to finish, B to go back' : 'Playback position, A to start adjusting', 'aria-label');
+  props.controllerStyle.bind(node, adjusting ? 'Playback position, adjusting. Left / right to seek, A to finish, B to go back' : 'Playback position, left / right to seek, A to start adjusting', 'aria-label');
 }
 </script>
 <template>

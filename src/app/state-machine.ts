@@ -78,7 +78,7 @@ export let YTGamepadStateMachine!: StateMachineModule;
         if (!app.enabled || app.navigation || app.returning) { disposition = 'blocked'; break; }
         if (!isWatch(event.route) || app.mode !== 'playback') { disposition = 'pass'; break; }
         if (event.action === 'left' || event.action === 'right') emit(event.type, { type: 'media', value: event.action === 'left' ? 'seekBack' : 'seekForward' });
-        else if (event.action === 'confirm') emit(event.type, { type: 'showControls', value: 'controls' });
+        else if (event.action === 'confirm') emit(event.type, { type: 'media', value: 'playPause' });
         else if (event.action === 'back') emit(event.type, { type: 'pageBack' });
         else if (event.action === 'up' || event.action === 'down') emit(event.type, { type: 'showControls', value: event.action === 'down' ? 'recommendations' : 'controls' });
         else disposition = 'pass';
@@ -184,8 +184,10 @@ export let YTGamepadStateMachine!: StateMachineModule;
           else if (watch.row === 'recommendations') emit(event.type, { type: 'recommendation', value: event.recommendationKey });
           else emit(event.type, { type: 'activate', value: event.controlAction });
         } else if (action === 'left' || action === 'right') {
-          if (watch.row === 'progress') disposition = 'blocked';
-          else {
+          if (watch.row === 'progress') {
+            if (event.canSeek) emit(event.type, { type: 'activate', value: action === 'left' ? 'seekBack' : 'seekForward' });
+            else disposition = 'blocked';
+          } else {
             let index = clamp(watch.index + (action === 'left' ? -1 : 1), watch.row === 'recommendations' ? event.cardCount : event.controlCount);
             if (watch.row === 'recommendations') {
               const columns = Math.max(1, event.cardColumns || event.cardCount || 1);

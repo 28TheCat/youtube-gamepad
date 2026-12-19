@@ -34,10 +34,10 @@ test('playlist picker uses panel navigation and closes without triggering commen
   assert.equal(effects(input('back')), 'closePanel');
   assert.equal(store.state.watch.panel, '');
 });
-test('hidden playback controls allow direct directional seeking without moving invisible focus', () => {
+test('hidden playback controls allow direct pause and seeking without moving invisible focus', () => {
   const store = createStore(createState('/watch?v=first'));
   store.dispatch({ type: 'MODE', value: 'playback', route: '/watch?v=first' });
-  for (const [action, media] of [['left', 'seekBack'], ['right', 'seekForward']]) {
+  for (const [action, media] of [['left', 'seekBack'], ['right', 'seekForward'], ['confirm', 'playPause']]) {
     const result = store.dispatch({ type: 'BASE_INPUT', action, route: '/watch?v=first' });
     assert.deepEqual(plain(result.effects), [{ type: 'media', value: media }]);
     assert.equal(store.state.app.mode, 'playback');
@@ -277,6 +277,20 @@ test('windowed directions follow player, controls and side-list geometry without
   input('up'); assert.equal(store.state.watch.row, 'metadata');
   input('up'); assert.equal(store.state.watch.row, 'player');
   input('down', { canSeek: false }); assert.equal(store.state.watch.row, 'metadata');
+});
+
+test('direct timeline seeking requires a seekable fullscreen video and leaves focus unlocked', () => {
+  const store = createStore(createState('/watch?v=one'));
+  const input = (action, extra = {}) => store.dispatch({ type: 'WATCH_INPUT', action, canSeek: true, cardCount: 2, ...extra });
+  store.dispatch({ type: 'WATCH_FOCUS', region: 'progress' });
+  assert.equal(input('left', { canSeek: false }).disposition, 'blocked');
+  assert.equal(input('right').effects[0].value, 'seekForward');
+  assert.equal(store.state.watch.adjusting, false);
+  input('down');
+  assert.equal(store.state.watch.row, 'controls');
+  store.dispatch({ type: 'WATCH_FOCUS', region: 'progress' });
+  assert.equal(effects(input('right', { windowed: true })), 'focus');
+  assert.equal(store.state.watch.row, 'recommendations');
 });
 
 test('windowed timeline adjustment and modal panels retain exclusive directional ownership', () => {
