@@ -1,12 +1,12 @@
 /* Native page layout, input effects and playback overrides. */
-#ytg-temporary-speed{position:fixed!important;top:64px!important;left:50%!important;transform:translateX(-50%)!important;z-index:2147483647!important;padding:10px 20px!important;border-radius:24px!important;background:var(--ytg-overlay-surface)!important;color:var(--ytg-overlay-text)!important;font:600 18px/1.4 var(--ytg-font-family)!important;pointer-events:none!important}
+#ytg-temporary-speed{position:fixed!important;top:64px!important;left:50%!important;transform:translateX(-50%)!important;z-index:2147483647!important;padding:10px 20px!important;border-radius:24px!important;background:var(--ytg-overlay-surface)!important;color:var(--ytg-overlay-text)!important;pointer-events:none!important}
 #ytg-temporary-speed[hidden]{display:none!important}
 #ytg-connection-guide{
   position:fixed;right:20px;bottom:20px;z-index:2147483647;
   display:grid;gap:4px;box-sizing:border-box;max-width:calc(100vw - 40px);
   padding:10px 16px;border-radius:12px;
   background:var(--ytg-overlay-surface,#252832);color:var(--ytg-overlay-text,#fff);
-  box-shadow:0 4px 20px #0004;font:var(--ytg-font-small)/1.5 var(--ytg-font-family,system-ui);
+  box-shadow:0 4px 20px #0004;
 }
 html.ytg-gamepad-input,html.ytg-gamepad-input *{cursor:none!important}
 html.ytg-gamepad-input :is(ytd-rich-item-renderer,ytd-rich-grid-media,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,yt-lockup-view-model){background-color:transparent!important;box-shadow:none!important}
@@ -59,10 +59,10 @@ html[data-ytg-playback-layout="windowed"].ytg-watch-active #movie_player .ytp-bu
 html[data-ytg-playback-layout="windowed"].ytg-watch-active #movie_player .ytg-native-control-selected{outline:var(--ytg-focus-width) solid #fff!important;outline-offset:calc(0px - var(--ytg-focus-width))!important}
 /* Recommendations belong to the gamepad surface, including after playback ends. */
 html.ytg-watch-active:not([data-ytg-native]) #movie_player :is(.html5-endscreen,.ytp-endscreen-content,.ytp-autonav-endscreen,.ytp-upnext,.ytp-ce-element,.ytp-fullscreen-grid,.ytp-fullscreen-grid-stills-container,.ytp-modern-videowall-still){display:none!important}
-html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-settings-menu{z-index:2147483647!important;bottom:12px!important;right:12px!important;max-width:calc(100% - 24px)!important;max-height:calc(100% - 24px)!important;overflow:auto;font-size:20px!important}
+html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-settings-menu{z-index:2147483647!important;bottom:12px!important;right:12px!important;max-width:calc(100% - 24px)!important;max-height:calc(100% - 24px)!important;overflow:auto}
 html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-panel-menu{max-height:max(40px,calc(var(--ytg-watch-height,100vh) - 96px))!important;overflow-y:auto}
-html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-menuitem{height:56px!important;font-size:20px!important}
-html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-panel-header{font-size:20px!important;min-height:56px}
+html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-menuitem{height:56px!important}
+html.ytg-watch-active:not([data-ytg-native]) #movie_player .ytp-panel-header{min-height:56px}
 /* Native player menus remain dark even when the surrounding page uses light mode. */
 html.ytg-settings-open #yt-gamepad-overlay{--ytg-focus-color:#fff}
 /* Windowed panels remain visible beside/below the player while its menu owns input. */

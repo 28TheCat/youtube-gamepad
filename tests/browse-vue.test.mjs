@@ -2060,7 +2060,7 @@ test('SPA return keeps category, continuation cards, video identity and inner sc
       videoId: `${key}-${i}`, title: { simpleText: i % 2 ? 'Long video title '.repeat(30) : 'Short' },
       ownerText: { simpleText: 'Channel name '.repeat(30) }
     } }));
-    return route.fulfill({ json: { contents: feedFixture.chips, onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [
+    return route.fulfill({ json: { ...feedFixture,  onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [
       ...videos, ...(key === 'music' ? [{ continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next' } } } }] : [])
     ] } }]  } });
   });
@@ -2305,7 +2305,7 @@ test('Vue categories request feed data, discard stale switches, paginate and ret
     if (key === 'error' && fail) return route.fulfill({ status: 500, body: '{}' });
     const video = { videoRenderer: { videoId: key === 'FEwhat_to_watch' ? 'all' : key,
       title: { simpleText: key }, ownerText: { simpleText: 'Channel' } } };
-    return route.fulfill({ json: { ...feedFixture,  onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [video,
+    return route.fulfill({ json: { contents: feedFixture.chips, onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [video,
       ...(key === 'gaming' ? Array.from({ length: 18 }, (_, i) => ({ videoRenderer: {
         videoId: `gaming-${i}`, title: { simpleText: `Gaming ${i}` }
       } })) : []),

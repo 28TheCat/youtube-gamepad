@@ -48,6 +48,7 @@ function adjust(key: Exclude<VideoGridKey, 'gridAutoSwitch' | 'gridLayout'>, del
       </div>
       <div class="grid-breakpoints">
         <h5>{{ t("网格断点配置") }}</h5><p>{{ t("按视频卡片区域的实际宽度应用列数，侧栏占用的空间不计入。") }}</p>
+        <p>{{ t("宽屏默认从 4 列开始，每增加 300px 多显示一列，最多 12 列。选择其他列数可固定宽屏布局。") }}</p>
         <div class="grid-breakpoint-fields">
           <div v-for="item in gridBreakpoints" :key="item.key" class="grid-breakpoint">
             <label :for="item.key">{{ t(item.label) }}</label><input :id="item.key" type="number" min="1" max="12" step="1" required :disabled="disabled" :value="values[item.key]" @change="change(item.key, $event)"><span>{{ t("列") }}</span>

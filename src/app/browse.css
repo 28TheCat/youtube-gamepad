@@ -11,15 +11,9 @@ html.ytg-custom-browse.ytg-api-categories :is(ytd-feed-filter-chip-bar-renderer,
 /* A video card's DOM focus can land on its title link while the overlay
    highlights its thumbnail. Suppress the second focus ring only for the
    selected card during gamepad input; keyboard focus keeps its native ring. */
-html.ytg-gamepad-input :is(ytd-rich-item-renderer,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,yt-lockup-view-model).ytg-selected :is(:focus,:focus-visible),
-html.ytg-gamepad-input #ytg-browse-grid a[data-browse-id]:is(:focus,:focus-visible){
+html.ytg-gamepad-input :is(ytd-rich-item-renderer,ytd-video-renderer,ytd-compact-video-renderer,ytd-grid-video-renderer,yt-lockup-view-model).ytg-selected :is(:focus,:focus-visible){
   outline:none!important;
   box-shadow:none!important;
-}
-
-/* Keep native title typography, reducing only its size while adaptation is active. */
-html.ytg-browse:not([data-ytg-native]) :is(#video-title,#video-title-link){
-  font-size:14px!important;
 }
 html.ytg-browse:not([data-ytg-native]) :is(a#thumbnail,.yt-lockup-view-model__content-image){
   border-radius:var(--ytg-card-radius)!important;

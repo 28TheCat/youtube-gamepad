@@ -172,7 +172,7 @@ export type RouteEffect = Signal<'pause' | 'closeMenu' | 'historyBack'>
   | Command<'historyGo', number>
   | Command<'assign', string>;
 export type PlaybackEffect = Signal<'pageBack' | 'nativeControlFocus' | 'renderMode'>
-  | Command<'media', 'seekBack' | 'seekForward'>
+  | Command<'media', 'seekBack' | 'seekForward' | 'playPause'>
   | Command<'mode', Mode>
   | Command<'showControls', 'controls' | 'recommendations'>;
 export type WatchEffect = Signal<'closePanel' | 'panelClick' | 'loadComments' | 'focus' | 'loadRecommendations'>

@@ -1,7 +1,7 @@
 <template>
   <div class="feed-skeleton" aria-hidden="true">
     <div class="card-cover skeleton-block"></div>
-    <div class="card-copy has-channel-avatar">
+    <div class="card-copy video-info has-channel-avatar">
       <span class="card-channel-avatar skeleton-block"></span>
       <div class="card-details">
         <span class="skeleton-title skeleton-block"></span>

@@ -33,6 +33,9 @@ export function videoGridLayout(width: number, settings: VideoGridSettings) {
   let columns = settings.gridColumns0;
   for (const breakpoint of gridBreakpoints)
     if (width >= breakpoint.width) columns = settings[breakpoint.key];
+  // Continue the 300px spacing of the default breakpoints on wide feeds.
+  if (width >= 1200 && settings.gridColumns1200 === videoGridDefaults.gridColumns1200)
+    columns = Math.min(12, Math.floor(width / 300));
   if (settings.gridLayout === "oneColumn") columns = 1;
   else if (settings.gridLayout === "twoColumns")
     columns = settings.gridAutoSwitch && width < settings.gridSwitchWidth ? 1 : 2;

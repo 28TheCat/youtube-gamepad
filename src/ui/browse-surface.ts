@@ -89,7 +89,7 @@ export function mountBrowseSurface(pinia: Pinia, { runtime, core, isMenuOpen, pr
   const style = document.createElement('style');
   // Page-level mode/theme selectors must cross the boundary explicitly.
   const insideShadow = (text: string) => text.replaceAll(':root', ':host').replace(/(?<!host-context\()html((?:\.[\w-]+|\[[^\]]+\]|:not\([^)]*\))*)/g, ':host-context(html$1)');
-  style.textContent = `:host{all:initial;display:block;position:fixed;inset:0;width:100%;height:100dvh;min-width:0;z-index:2100;background:var(--ytg-client-background);font:var(--ytg-font-body)/var(--ytg-line-body) var(--ytg-font-family);color:var(--ytg-text)}:host([hidden]){display:none!important}*,*::before,*::after{box-sizing:border-box}button,input{font:inherit} ${insideShadow(themeCss)} ${insideShadow(css)}`;
+  style.textContent = `:host{all:initial;display:block;position:fixed;inset:0;width:100%;height:100dvh;min-width:0;z-index:2100;background:var(--ytg-client-background);font:inherit;letter-spacing:inherit;color:var(--ytg-text)}:host([hidden]){display:none!important}*,*::before,*::after{box-sizing:border-box}*{font:inherit;letter-spacing:inherit} ${insideShadow(themeCss)} ${insideShadow(css)}`;
   const mount = document.createElement('div'); mount.style.height = '100%';
   style.textContent += insideShadow(headerCss) + insideShadow(notificationsCss) + insideShadow(accountCss) + insideShadow(playlistCss) + insideShadow(shortsCss);
   if (YTGamepadControllerStyle) {
@@ -251,7 +251,15 @@ export function mountBrowseSurface(pinia: Pinia, { runtime, core, isMenuOpen, pr
     }
     // API categories sit above the grid even before the native chip bar mounts.
     const categoryHeight = parseFloat(getComputedStyle(host).getPropertyValue('--ytg-client-categories')) || 56;
-    if (host.querySelector('#ytg-browse-categories')) top = Math.max(top, mastheadBottom + categoryHeight);
+    const categories = host.querySelector<HTMLElement>('#ytg-browse-categories');
+    if (categories) {
+      top = Math.max(top, mastheadBottom + categoryHeight);
+      // The native label's typography does not cross the shadow boundary.
+      const label = document.querySelector('ytd-feed-filter-chip-bar-renderer yt-chip-cloud-chip-renderer :is(#text,yt-formatted-string,.ytChipShapeChipText)');
+      const native = label && getComputedStyle(label);
+      categories.style.font = native?.font || '';
+      categories.style.letterSpacing = native?.letterSpacing || '';
+    }
     const value = `${top}px`;
     if (host.style.getPropertyValue('--ytg-browse-top') !== value) host.style.setProperty('--ytg-browse-top', value);
   }
@@ -346,7 +354,7 @@ export function mountBrowseSurface(pinia: Pinia, { runtime, core, isMenuOpen, pr
     pendingRoute = false; syncVisibility(); initializeFeed(); publishFeed(); scheduleLayout();
   };
   lifecycle.listen(document, 'yt-navigate-finish', () => { finishNavigation(); void readSubscriptions(); });
-  lifecycle.listen(document, 'yt-page-data-updated', () => { void readSubscriptions(); });
+  lifecycle.listen(document, 'yt-page-data-updated', () => { scheduleLayout(); void readSubscriptions(); });
   lifecycle.listen(document, 'yt-navigate-cancel', finishNavigation);
   lifecycle.listen(document, 'yt-navigate-error', finishNavigation);
   lifecycle.listen(document, 'click', ((event: MouseEvent) => {

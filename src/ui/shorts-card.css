@@ -1,5 +1,5 @@
 #ytg-browse-grid .shorts-shelf{grid-column:1/-1;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-#ytg-browse-grid .shorts-shelf h2{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--ytg-font-heading);line-height:28px;font-weight:700}
+#ytg-browse-grid .shorts-shelf h2{display:flex;align-items:center;gap:8px;margin:0}
 #ytg-browse-grid .shorts-logo{width:24px;height:24px;color:var(--ytg-brand-color);flex:none}
 #ytg-browse-grid .shorts-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;min-height:40px}
 #ytg-browse-grid .shorts-navigation{display:flex;gap:8px}
@@ -11,8 +11,8 @@
 #ytg-browse-grid .shorts-card .card-cover{position:relative;aspect-ratio:9/16}
 #ytg-browse-grid .shorts-card .card-cover img,#ytg-browse-grid .shorts-card .thumbnail-placeholder{height:100%;aspect-ratio:9/16;object-fit:cover;object-position:center}
 #ytg-browse-grid .shorts-card .card-copy{margin-top:8px}
-#ytg-browse-grid .shorts-card strong{margin:0;font-size:16px;line-height:22px}
-#ytg-browse-grid .shorts-view-count{margin-top:4px;color:var(--ytg-muted);font-size:var(--ytg-font-small);line-height:20px}
+#ytg-browse-grid .shorts-card strong{margin:0}
+#ytg-browse-grid .shorts-view-count{margin-top:4px;color:var(--ytg-muted)}
 #ytg-browse-grid .cards[data-horizontal=true] .shorts-card .card-cover{width:100%;flex:none}
 #ytg-browse-grid .cards[data-horizontal=true] .shorts-row .shorts-card{flex-direction:column;gap:0}
 #ytg-browse-grid .cards[data-horizontal=true] .shorts-card .card-copy{flex:none;width:100%;margin-top:8px}

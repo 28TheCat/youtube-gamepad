@@ -441,9 +441,12 @@ test('Shorts drawers use real comments, reactions and playlists and isolate dire
       const style = getComputedStyle(node);
       return { fontSize: style.fontSize, lineHeight: style.lineHeight, fontWeight: style.fontWeight, color: style.color };
     });
-    assert.deepEqual(typography, selector === '.comment-author'
-      ? { fontSize: '14px', lineHeight: '20px', fontWeight: '600', color: 'color(srgb 0.0588235 0.0588235 0.0588235 / 0.78)' }
-      : { fontSize: '16px', lineHeight: '24px', fontWeight: '400', color: 'rgb(15, 15, 15)' });
+    const inherited = await player.evaluate(node => {
+      const { fontSize, lineHeight, fontWeight } = getComputedStyle(node);
+      return { fontSize, lineHeight, fontWeight };
+    });
+    assert.deepEqual(typography, { ...inherited, color: selector === '.comment-author'
+      ? 'color(srgb 0.0588235 0.0588235 0.0588235 / 0.78)' : 'rgb(15, 15, 15)' });
   }
   await page.waitForTimeout(250);
   const after = await page.locator('#shorts-player').boundingBox();

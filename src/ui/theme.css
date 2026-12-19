@@ -7,19 +7,7 @@
   --ytg-control-size: 56px;
   --ytg-watch-action-size: 48px;
   --ytg-play-size: 72px;
-  --ytg-font-family: Roboto, Arial, sans-serif;
-  /* Shared type roles; large titles and keyboard letters remain responsive. */
-  --ytg-font-caption: 12px;
-  --ytg-font-small: 14px;
-  --ytg-font-body: 16px;
-  --ytg-font-action: 18px;
-  --ytg-font-heading: 20px;
-  --ytg-font-title: 28px;
-  --ytg-weight-body: 600;
-  --ytg-weight-heading: 700;
   --ytg-icon-stroke: 2.5;
-  --ytg-line-body: 1.5;
-  --ytg-line-heading: 1.3;
   --ytg-focus-color: #000;
   --ytg-client-background: #f5f6f8;
   --ytg-client-surface: #fff;
@@ -28,7 +16,7 @@
   /* Make the active gamepad target readable from a couch distance. */
   --ytg-focus-width: 6px;
   --ytg-focus-offset: 4px;
-  --ytg-focus-duration: 200ms;
+  --ytg-focus-duration: 120ms;
   --ytg-focus-easing: cubic-bezier(.26,.86,.44,.985);
   --ytg-motion-panel: 220ms;
   --ytg-motion-panel-distance: 30px;
@@ -85,12 +73,6 @@
 }
 /* Density inherits into all extension Shadow DOM roots. */
 html[data-ytg-density="tv"] {
-  --ytg-font-caption: 14px;
-  --ytg-font-small: 16px;
-  --ytg-font-body: 20px;
-  --ytg-font-action: 22px;
-  --ytg-font-heading: 24px;
-  --ytg-font-title: 32px;
   --ytg-space-1: 5px;
   --ytg-space-2: 10px;
   --ytg-space-3: 15px;
@@ -144,7 +126,6 @@ html:not([dark]) { color-scheme: light; }
 
 /* Match YouTube's browse surfaces while retaining controller focus outlines. */
 #ytg-browse-grid{
-  --ytg-font-body:14px;--ytg-font-action:16px;--ytg-weight-body:500;
   --ytg-client-background:#fff;--ytg-client-surface:#fff;--ytg-client-active:#f2f2f2;
   --ytg-background:#fff;--ytg-text:#0f0f0f;--ytg-muted:#606060;
   --ytg-surface:#f2f2f2;--ytg-border:#ddd;--ytg-card-hover-background:#f8e7e7;
