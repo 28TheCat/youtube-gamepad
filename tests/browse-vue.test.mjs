@@ -2234,12 +2234,16 @@ test('category navigation and hover wait for controller confirmation or a mouse 
     return [style.fontFamily, style.fontWeight, style.lineHeight, style.letterSpacing, style.backgroundColor];
   }), ['monospace', '600', '22px', '1px', 'rgb(201, 202, 203)']);
   const press = async button => {
-    await page.evaluate(index => { window.__browsePad.buttons[index].pressed = true; }, button);
-    await page.waitForTimeout(80);
-    await page.evaluate(index => { window.__browsePad.buttons[index].pressed = false; }, button);
-    await page.waitForTimeout(50);
+    await page.evaluate(async index => {
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const key = window.__browsePad.buttons[index];
+      key.pressed = true;
+      await frame(); await frame();
+      key.pressed = false;
+      await frame(); await frame();
+    }, button);
   };
-  await page.waitForTimeout(900); // Let initial home focus restoration finish before selecting a chip.
+  await page.waitForFunction(() => window.YTGamepadInput.connected && !window.YTGamepad.restoring);
   await bar.locator('[data-ytg-category]').first().evaluate(node => window.YTGamepad.focus(node));
   const initialCalls = calls.length;
   await press(15);
@@ -2322,7 +2326,7 @@ test('Vue categories request feed data, discard stale switches, paginate and ret
   const grid = page.locator('#ytg-browse-grid');
   const bar = grid.locator('#ytg-browse-categories');
   await grid.locator('[data-browse-id="video:all"]').waitFor();
-  await page.waitForTimeout(900); // Let initial home focus restoration finish before selecting a chip.
+  await bar.getByRole('button', { name: 'Music', exact: true }).waitFor();
   await bar.locator('[data-ytg-category]').first().evaluate(node => window.YTGamepad.focus(node));
   await page.evaluate(() => { window.YTGamepad.act('right'); window.YTGamepad.act('confirm'); });
   await page.waitForFunction(() => window.__pageDOM.querySelector('#ytg-browse-categories button[aria-pressed="true"]')?.textContent === 'Music');
