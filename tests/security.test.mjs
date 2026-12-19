@@ -32,7 +32,7 @@ test('page bridge publishes only allowed settings with validated values', () => 
     origin: 'https://www.youtube.com', message: { source: 'yt-gamepad-settings',
       values: { seekStep: 10, shortsSeekStep: 5, volumeStep: 5, enabled: false, theater: true, playbackLayout: 'fullscreen', rightHandMode: false, deadzone: .35, repeatDelay: 150, repeatInterval: 80,
         gridLayout: 'adaptive', gridAutoSwitch: true, gridSwitchWidth: 640, gridSingleCover: 40, gridDoubleCover: 50,
-        gridColumns0: 1, gridColumns600: 2, gridColumns900: 3, gridColumns1200: 4,
+        gridCardWidth: 300,
         shortcutLayouts: { watch: {}, browse: {} },
         bindings: { confirm: 0, back: 1, playPause: 2, search: 3, seekBack: 4, seekForward: 5, volumeDown: 6, volumeUp: 7, help: 9, keyboardSymbols: 10, keyboardCandidates: 11 } } }
   });

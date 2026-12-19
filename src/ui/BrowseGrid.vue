@@ -110,10 +110,16 @@ watch(() => [store.category, store.snapshot.route, store.snapshot.items.length >
     }
   });
 const width = ref(0);
+const scrollTop = ref(0), viewportHeight = ref(800), cardsTop = ref(0), rowGap = ref(32), columnGap = ref(16);
 const layout = computed(() => isListPage.value
-  ? { ...videoGridLayout(width.value, props.gridSettings), columns: 1, horizontal: true, cover: 35 }
-  : videoGridLayout(width.value, props.gridSettings));
-const scrollTop = ref(0), viewportHeight = ref(800), cardsTop = ref(0), rowGap = ref(32), columnGap = ref(24);
+  ? { columns: 1, horizontal: true, cover: 35 }
+  : videoGridLayout(width.value, props.gridSettings, columnGap.value));
+const rowWidth = computed(() => layout.value.horizontal ? width.value : Math.min(width.value,
+  layout.value.columns * props.gridSettings.gridCardWidth + (layout.value.columns - 1) * columnGap.value));
+const gridTemplateColumns = computed(() => {
+  const track = layout.value.horizontal ? '1fr' : `${props.gridSettings.gridCardWidth}px`;
+  return `repeat(${layout.value.columns}, minmax(0, ${track}))`;
+});
 const heightCache = createRowHeightCache(), heightVersion = ref(0);
 let anchorVersion = 0, restoringScroll = false, restoreVersion = 0;
 const pendingSourceId = ref<string>();
@@ -123,10 +129,10 @@ const rows = computed(() => feedRows(displayItems.value, layout.value.columns));
 const rowsById = computed(() => new Map(rows.value.map(row => [row.id, row])));
 const navigation = computed(() => indexFeedRows(feedRows(store.snapshot.items, layout.value.columns)));
 const estimatedHeight = computed(() => {
-  const cardWidth = Math.max(1, (width.value - columnGap.value * (layout.value.columns - 1)) / layout.value.columns);
+  const cardWidth = Math.max(1, (rowWidth.value - columnGap.value * (layout.value.columns - 1)) / layout.value.columns);
   return layout.value.horizontal ? Math.max(100, (cardWidth - 20) * layout.value.cover / 100 * 9 / 16) : cardWidth * 9 / 16 + 100;
 });
-const heightContext = computed(() => JSON.stringify([store.snapshot.route, store.category, width.value,
+const heightContext = computed(() => JSON.stringify([store.snapshot.route, store.category, rowWidth.value,
   layout.value.columns, layout.value.horizontal, layout.value.cover, columnGap.value, language.value]));
 const geometry = computed(() => {
   heightVersion.value;
@@ -161,7 +167,7 @@ function measureViewport() {
   viewportHeight.value = height;
   cardsTop.value = bounds.top - viewportBounds.top + top;
   rowGap.value = parseFloat(style.getPropertyValue('--ytg-row-gap')) || parseFloat(style.rowGap) || 32;
-  columnGap.value = parseFloat(style.columnGap) || 24;
+  columnGap.value = parseFloat(style.columnGap) || 0;
 }
 const observer = new ResizeObserver(entries => {
   if (entries.some(entry => entry.target === viewport.value || Math.abs(entry.contentRect.width - width.value) > .5)) measureViewport();
@@ -194,7 +200,7 @@ const rowObserver = new ResizeObserver(entries => {
   const measurements: { id: string; height: number }[] = [];
   for (const entry of entries) {
     const node = entry.target as HTMLElement, id = node.dataset.rowId;
-    if (id && rowElements.get(id) === node && Math.abs(entry.contentRect.width - width.value) <= .5)
+    if (id && rowElements.get(id) === node && Math.abs(entry.contentRect.width - rowWidth.value) <= .5)
       measurements.push({ id, height: entry.contentRect.height });
   }
   updateRowHeights(measurements);
@@ -330,7 +336,7 @@ onBeforeUnmount(() => {
     <p v-if="store.snapshot.filteredCount" role="status" class="feed-filter-status">{{ t('{count} videos hidden by home filters.', { count: store.snapshot.filteredCount }) }}</p>
     <p v-if="store.snapshot.autoLoadBlocked" role="status" class="feed-filter-status">{{ t('Automatic loading paused. Load more videos or adjust home filters.') }}</p>
     <LoadStatus v-if="!store.snapshot.items.length" :class="{ 'feed-loading-status': feedStatus.loading }" v-bind="feedStatus" @retry="retry" />
-    <div ref="cards" class="cards" :data-horizontal="layout.horizontal" :style="{ gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, rowGap: virtual ? '0px' : undefined, '--ytg-cover-flex': layout.cover, '--ytg-info-flex': 100 - layout.cover }">
+    <div ref="cards" class="cards" :data-horizontal="layout.horizontal" :style="{ gridTemplateColumns, justifyContent: 'center', rowGap: virtual ? '0px' : undefined, '--ytg-cover-flex': layout.cover, '--ytg-info-flex': 100 - layout.cover }">
       <template v-if="virtual">
         <template v-for="piece in pieces" :key="piece.key">
           <div v-if="!piece.row" aria-hidden="true" data-virtual-spacer :style="{ gridColumn: '1 / -1', height: `${piece.height}px` }"></div>

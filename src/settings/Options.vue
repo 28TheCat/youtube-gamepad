@@ -16,7 +16,7 @@ import CategorySettings from './CategorySettings.vue';
 import GamepadTestPanel from './GamepadTestPanel.vue';
 const settings = useSettingsStore();
 watchEffect(() => { document.title = t('YouTube Gamepad · All settings'); });
-function resetGridColumns() { void settings.saveValues(Object.fromEntries(Object.entries(videoGridDefaults).filter(([key]) => key.startsWith("gridColumns")))); }
+function resetCardWidth() { void settings.saveValues({ gridCardWidth: videoGridDefaults.gridCardWidth }); }
 usePageAppearance();
 const aliases: Record<string, string> = { general: 'general', display: 'display', shortcuts: 'controller', gamepad: 'controller', gamepadTest: 'test', diagnostics: 'help', connectionHelp: 'help' };
 const category = ref(aliases[location.hash.slice(1)] || 'general');
@@ -84,7 +84,7 @@ onUnmounted(() => {
 <input class="toggle" id="autoFullscreen" :checked="settings.values.autoFullscreen" @change="saveSetting('autoFullscreen', $event)" type="checkbox" aria-describedby="fullscreenHelp fullscreenDetails">
 </div>
 <DisplayDensitySettings :value="settings.values.displayDensity" :disabled="!settings.ready || settings.saving" @change="value => settings.saveValues({ displayDensity: value })" />
-<VideoGridSettings :values="settings.values" :disabled="!settings.ready || settings.saving" @save="settings.saveValues" @reset="resetGridColumns" />
+<VideoGridSettings :values="settings.values" :disabled="!settings.ready || settings.saving" @save="settings.saveValues" @reset="resetCardWidth" />
 <div class="setting-row">
   <div class="setting-copy"><label for="playbackLayout">{{ t('Default playback layout') }}</label><p>{{ t('Choose the gamepad playback layout. Mouse and keyboard use the windowed gamepad interface. Browser fullscreen is separate.') }}</p></div>
   <select id="playbackLayout" :value="settings.values.playbackLayout" @change="settings.saveValues({ playbackLayout: ($event.target as HTMLSelectElement).value as 'fullscreen' | 'windowed' })">

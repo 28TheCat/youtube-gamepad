@@ -293,7 +293,7 @@ export function createInlineSettingsModel(root: ShadowRoot, container: HTMLEleme
       const values = normalizePlaybackParameters({ ...state.values, ...next });
       return save(Object.fromEntries(playbackParameters.filter(({ key }) => key in next).map(({ key }) => [key, values[key]])), id);
     },
-    resetGrid: () => save(Object.fromEntries(Object.entries(videoGridDefaults).filter(([key]) => key.startsWith("gridColumns"))), "resetVideoGrid"),
+    resetGrid: () => save({ gridCardWidth: videoGridDefaults.gridCardWidth }, "resetVideoGrid"),
     reset: () => {
       const shortcutLayouts = schema.normalizeShortcuts(state.values?.shortcutLayouts);
       shortcutLayouts[state.layout] = {};
