@@ -1,6 +1,7 @@
 import { confirmHint, dialogHints } from '../ui/context-hints';
 import { pageShadowRoots, pageActiveElement, pageQuery, pageQueryAll } from '../shared/page-dom';
 import { createStickScroller } from './stick-scroll';
+import { createScrollAnimation } from './scroll-animation';
 import type { Action, CoreDependencies, CoreModule, Direction, ModuleFactory, MeasuredItem } from '../../types/ports';
 
 import type { NavigationConfig, NavigationRoot, NavigationMemory, BrowseRestore, OverlayView, NavigationReads } from '../../types/core';
@@ -11,6 +12,8 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
     create({ runtime, navigation, focusManager, interaction, controllerStyle, mountOverlay }: import('../../types/ports.js').CoreDependencies) {
   const lifecycle = runtime.scope('core');
   const stickScroller = createStickScroller(lifecycle);
+  const scrollAnimation = createScrollAnimation();
+  lifecycle.cleanup(scrollAnimation.stop);
   let config: NavigationConfig = {}, current: HTMLElement | null = null, enabled = true, helpVisible = false, observer: MutationObserver | undefined, browseObserver: MutationObserver | undefined, navigating = false;
   let activeScope: NavigationRoot = document, route = location.pathname + location.search, restoring = false;
   const memories: Map<string, NavigationMemory> = new Map();
@@ -102,8 +105,8 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
     #ring{position:fixed;left:0;top:0;border:var(--ytg-focus-width,3px) solid var(--ytg-focus-color,#f1f1f1);border-radius:var(--ytg-card-radius,14px);box-sizing:border-box;display:none}
     /* Focus animation can retarget during held-direction repeats. Scroll updates snap. */
     @media(prefers-reduced-motion:no-preference){#ring{transition:transform var(--ytg-focus-duration,120ms) var(--ytg-focus-easing,cubic-bezier(.26,.86,.44,.985)),width var(--ytg-focus-duration,120ms) var(--ytg-focus-easing,cubic-bezier(.26,.86,.44,.985)),height var(--ytg-focus-duration,120ms) var(--ytg-focus-easing,cubic-bezier(.26,.86,.44,.985))}}
-    #help{position:fixed;bottom:var(--ytg-space-6);left:var(--ytg-space-6);background:var(--ytg-overlay-panel);color:var(--ytg-overlay-text);padding:var(--ytg-space-4) var(--ytg-space-5);border-radius:var(--ytg-button-radius);font:var(--ytg-font-small)/1.8 var(--ytg-font-family);display:none;max-width:360px}
-    #scene-hint{display:none;position:fixed;inset:auto var(--ytg-space-4) var(--ytg-space-4) auto;max-width:calc(100vw - 2 * var(--ytg-space-4));background:var(--ytg-overlay-panel);color:var(--ytg-overlay-text);padding:6px 12px;border-radius:var(--ytg-button-radius);font:var(--ytg-font-small)/1.8 var(--ytg-font-family)}
+    #help{position:fixed;bottom:var(--ytg-space-6);left:var(--ytg-space-6);background:var(--ytg-overlay-panel);color:var(--ytg-overlay-text);padding:var(--ytg-space-4) var(--ytg-space-5);border-radius:var(--ytg-button-radius);display:none;max-width:360px}
+    #scene-hint{display:none;position:fixed;inset:auto var(--ytg-space-4) var(--ytg-space-4) auto;max-width:calc(100vw - 2 * var(--ytg-space-4));background:var(--ytg-overlay-panel);color:var(--ytg-overlay-text);padding:6px 12px;border-radius:var(--ytg-button-radius)}
     :host-context(html.ytg-gamepad-input) #scene-hint:not([hidden]){display:block}
     :host([data-native-dialog]) #scene-hint{left:var(--ytg-space-4);right:auto}
   `;
@@ -355,7 +358,6 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
     return items;
   }
   function alignSelection(el: HTMLElement) {
-    const behavior = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'instant';
     const grid = el.closest<HTMLElement>('[data-ytg-browse-grid]');
     if (grid) {
       if (indexedGrid(el)) {
@@ -370,8 +372,8 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
         const delta = target.height > bottom - top || target.top < top ? target.top - top
           : target.bottom > bottom ? target.bottom - bottom : 0;
         const scrollTop = Math.max(0, Math.min(grid.scrollHeight - grid.clientHeight, grid.scrollTop + delta));
-        if (Math.abs(scrollTop - grid.scrollTop) <= 1) return false;
-        grid.scrollTo({ top: scrollTop, behavior });
+        if (Math.abs(scrollTop - grid.scrollTop) <= 1) { scrollAnimation.cancel(grid); return false; }
+        scrollAnimation.scroll(grid, grid.scrollLeft, scrollTop);
         invalidateGeometry();
         return true;
       }
@@ -382,15 +384,16 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
       const top = parseFloat(style.scrollPaddingTop) || 0, bottom = parseFloat(style.scrollPaddingBottom) || 0;
       const delta = navigation.rowScroll(from, items, { top: bounds.top + top, bottom: bounds.bottom - bottom });
       // Reveal the entire row, including its title and channel, at a row boundary.
-      if (Math.abs(delta) <= 1) return false;
-      grid.scrollTo({ top: Math.max(0, grid.scrollTop + delta), behavior });
+      if (Math.abs(delta) <= 1) { scrollAnimation.cancel(grid); return false; }
+      scrollAnimation.scroll(grid, grid.scrollLeft, Math.max(0, grid.scrollTop + delta));
       invalidateGeometry();
       return true;
     }
     const section = config.getSection?.(el) || 'content';
     if (activeScope !== document || config.sections?.[section]?.layout !== 'grid' || config.sections?.[section]?.alignRows === false) {
       const before = rect(el);
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior });
+      scrollAnimation.stop();
+      el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
       const after = el.getBoundingClientRect();
       if (before.top !== after.top || before.left !== after.left) invalidateGeometry();
       if (reads) reads.rects = new WeakMap();
@@ -403,7 +406,9 @@ export let YTGamepadCoreModule!: ModuleFactory<CoreDependencies,CoreModule>, YTG
     if (Math.abs(delta) > 1) {
       const top = Math.max(0, scrollY + delta);
       if (top === scrollY) return false;
-      window.scrollTo({ left: scrollX, top, behavior });
+      const root = document.scrollingElement as HTMLElement | null;
+      if (root) scrollAnimation.scroll(root, scrollX, top);
+      else window.scrollTo({ left: scrollX, top, behavior: 'instant' });
       invalidateGeometry();
       return true;
     }

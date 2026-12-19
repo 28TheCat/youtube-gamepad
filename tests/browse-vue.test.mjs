@@ -305,15 +305,16 @@ test('modern video cards show creator avatars, view counts, publication time and
   assert.equal(await card.locator('.channel').textContent(), 'JaidenAnimations');
   assert.equal(await card.locator('.channel .view-count-icon').count(), 0);
   assert.equal(await card.locator('.card-view-count').textContent(), '1694万次观看');
-  assert.equal(await card.locator('.card-view-count .view-count-icon').count(), 1);
-  assert.equal(await card.locator('.card-stats').textContent(), '1694万次观看 9年前');
+  assert.ok(await card.evaluate(node => node.querySelector('.card-stats').getBoundingClientRect().top >=
+    node.querySelector('.card-channel').getBoundingClientRect().bottom), 'stats start below the channel');
+  assert.equal(await card.locator('.card-stats').textContent(), '1694万次观看 · 9年前');
   assert.equal(await card.locator('.card-duration').textContent(), '8:47');
   assert.equal(await card.locator('.card-watch-progress>span').evaluate(node => node.style.width), '45%');
   assert.equal(await card.locator('.card-watch-progress>span').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 0, 51)');
   const channel = page.locator('[data-browse-id="video:metadata-two"]');
   assert.equal(await channel.locator('.card-watch-progress').count(), 0);
-  assert.equal(await channel.locator('.card-stats').textContent(), '1694万次观看 9年前');
-  assert.equal(await channel.locator('.channel').textContent(), '');
+  assert.equal(await channel.locator('.card-stats').textContent(), '1694万次观看 · 9年前');
+  assert.equal(await channel.locator('.channel').count(), 0);
   mkdirSync('output/playwright', { recursive: true });
   await card.screenshot({ path: 'output/playwright/video-card-metadata.png', animations: 'disabled' });
   await card.locator('.card-channel-avatar img').dispatchEvent('error');
@@ -634,10 +635,10 @@ for (const count of [12, 70]) test(`Shorts shelf with ${count} cards scrolls and
   await page.evaluate(() => { document.documentElement.dataset.ytgInputMode = 'gamepad'; });
   await page.evaluate(() => window.YTGamepad.focus(window.__pageDOM.querySelector('[data-browse-id="short:cycle0"]')));
   const assertRingVisible = async () => page.waitForFunction(() => {
-    const card = window.__pageDOM.activeElement, cover = card.querySelector('.card-cover');
-    const box = cover.getBoundingClientRect(), row = card.closest('.shorts-row').getBoundingClientRect();
+    const card = window.__pageDOM.activeElement;
+    const box = card.getBoundingClientRect(), row = card.closest('.shorts-row').getBoundingClientRect();
     const grid = card.closest('[data-ytg-browse-grid]').getBoundingClientRect();
-    const style = getComputedStyle(cover), ring = (parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)) * 1.04;
+    const style = getComputedStyle(card), ring = (parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)) * 1.04;
     return getComputedStyle(card).scale === '1.04' && box.left - ring >= Math.max(row.left, grid.left) &&
       box.right + ring <= Math.min(row.right, grid.right) && box.top - ring >= row.top && box.bottom + ring <= row.bottom;
   });
@@ -655,9 +656,9 @@ for (const count of [12, 70]) test(`Shorts shelf with ${count} cards scrolls and
   for (let index = 1; index <= 8; index++) await move('right', index);
   assert.ok(await page.locator('.shorts-row').evaluate(node => node.scrollLeft) > 0);
   await page.waitForFunction(() => {
-    const card = window.__pageDOM.activeElement, cover = card.querySelector('.card-cover');
-    const box = cover.getBoundingClientRect(), row = card.closest('.shorts-row').getBoundingClientRect();
-    const style = getComputedStyle(cover), ring = (parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)) * 1.04;
+    const card = window.__pageDOM.activeElement;
+    const box = card.getBoundingClientRect(), row = card.closest('.shorts-row').getBoundingClientRect();
+    const style = getComputedStyle(card), ring = (parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)) * 1.04;
     return getComputedStyle(card).scale === '1.04' && box.top - ring >= row.top && box.bottom + ring <= row.bottom;
   });
   for (let index = 7; index >= 0; index--) await move('left', index);
@@ -1901,7 +1902,7 @@ test('sidebar has API sections, expands Explore and retains focus despite native
   await sidebar.locator('[data-sidebar-id="home"]').focus();
   await page.evaluate(() => window.YTGamepad.act('right'));
   assert.ok(await page.evaluate(() => window.__pageDOM.activeElement.hasAttribute('data-browse-id')));
-  // Custom cards paint one frame on the thumbnail in either theme.
+  // Custom cards paint one frame around the entire card in either theme.
   for (const dark of [false, true]) {
     await page.evaluate(dark => {
       document.documentElement.toggleAttribute('dark', dark);
@@ -1909,19 +1910,22 @@ test('sidebar has API sections, expands Explore and retains focus despite native
       document.documentElement.dataset.ytgInputMode = 'gamepad';
       window.YTGamepad.refresh();
     }, dark);
-    const selection = await page.evaluate(() => {
+    const selection = await page.evaluate(async () => {
       const card = window.__pageDOM.activeElement;
       const thumbnail = card.querySelector('.card-cover');
+      await Promise.all(card.getAnimations().map(animation => animation.finished));
       const ring = window.__pageDOM.querySelector('#yt-gamepad-overlay').shadowRoot.querySelector('#ring');
-      const style = getComputedStyle(thumbnail);
+      const style = getComputedStyle(card);
+      const thumbnailOutline = getComputedStyle(thumbnail).outlineStyle;
       const color = document.createElement('span').style;
       color.color = getComputedStyle(document.documentElement).getPropertyValue('--ytg-focus-color').trim();
-      return { display: getComputedStyle(ring).display, color: style.outlineColor,
+      return { thumbnailOutline, display: getComputedStyle(ring).display, color: style.outlineColor,
         focusColor: color.color,
         outline: style.outlineStyle, width: parseFloat(style.outlineWidth),
         focusWidth: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ytg-focus-width')) };
     });
     assert.equal(selection.display, 'none', 'no duplicate floating ring');
+    assert.equal(selection.thumbnailOutline, 'none');
     assert.equal(selection.color, selection.focusColor);
     assert.equal(selection.outline, 'solid');
     assert.equal(selection.width, selection.focusWidth);
@@ -2056,7 +2060,7 @@ test('SPA return keeps category, continuation cards, video identity and inner sc
       videoId: `${key}-${i}`, title: { simpleText: i % 2 ? 'Long video title '.repeat(30) : 'Short' },
       ownerText: { simpleText: 'Channel name '.repeat(30) }
     } }));
-    return route.fulfill({ json: { ...feedFixture,  onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [
+    return route.fulfill({ json: { contents: feedFixture.chips, onResponseReceivedActions: [{ reloadContinuationItemsCommand: { continuationItems: [
       ...videos, ...(key === 'music' ? [{ continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: 'next' } } } }] : [])
     ] } }]  } });
   });
@@ -2215,17 +2219,27 @@ test('category navigation and hover wait for controller confirmation or a mouse 
     ] } });
   });
   await page.goto('https://www.youtube.com/');
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('--yt-spec-badge-chip-background', 'rgb(201, 202, 203)');
+    document.body.insertAdjacentHTML('beforeend', '<ytd-feed-filter-chip-bar-renderer><yt-chip-cloud-chip-renderer><span id="text" style="font:600 16px/22px monospace;letter-spacing:1px">All</span></yt-chip-cloud-chip-renderer></ytd-feed-filter-chip-bar-renderer>');
+  });
   await page.evaluate(() => { window.ytcfg = { get: key => key === 'INNERTUBE_CONTEXT' ? { client: { clientVersion: 'test' } } : undefined }; });
   await mainBundle(page);
   const bar = page.locator('#ytg-browse-categories');
   const active = bar.locator('button[aria-pressed="true"]');
   await page.locator('[data-browse-id="video:FEwhat_to_watch"]').waitFor();
+  await page.waitForFunction(() => window.__pageDOM.querySelector('#ytg-browse-categories')?.style.fontSize === '16px');
+  assert.deepEqual(await bar.locator('button').last().evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.fontFamily, style.fontWeight, style.lineHeight, style.letterSpacing, style.backgroundColor];
+  }), ['monospace', '600', '22px', '1px', 'rgb(201, 202, 203)']);
   const press = async button => {
     await page.evaluate(index => { window.__browsePad.buttons[index].pressed = true; }, button);
     await page.waitForTimeout(80);
     await page.evaluate(index => { window.__browsePad.buttons[index].pressed = false; }, button);
     await page.waitForTimeout(50);
   };
+  await page.waitForTimeout(900); // Let initial home focus restoration finish before selecting a chip.
   await bar.locator('[data-ytg-category]').first().evaluate(node => window.YTGamepad.focus(node));
   const initialCalls = calls.length;
   await press(15);
@@ -2308,6 +2322,7 @@ test('Vue categories request feed data, discard stale switches, paginate and ret
   const grid = page.locator('#ytg-browse-grid');
   const bar = grid.locator('#ytg-browse-categories');
   await grid.locator('[data-browse-id="video:all"]').waitFor();
+  await page.waitForTimeout(900); // Let initial home focus restoration finish before selecting a chip.
   await bar.locator('[data-ytg-category]').first().evaluate(node => window.YTGamepad.focus(node));
   await page.evaluate(() => { window.YTGamepad.act('right'); window.YTGamepad.act('confirm'); });
   await page.waitForFunction(() => window.__pageDOM.querySelector('#ytg-browse-categories button[aria-pressed="true"]')?.textContent === 'Music');

@@ -8,11 +8,15 @@ test('browse shadow isolates styles, fills the viewport, follows theme and clean
   const page = await browserPage(t);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.route('https://www.youtube.com/**', route => route.fulfill({ contentType: 'text/html', body: `
-    <html><body><style>button{color:rgb(255,0,255)!important;background:rgb(0,255,0)!important;font-size:88px!important}.cards{display:none!important}</style>
+    <html><body><style>html{font:italic 500 17px/23px monospace;letter-spacing:2px}button{color:rgb(255,0,255)!important;background:rgb(0,255,0)!important;font-size:88px!important}.cards{display:none!important}</style>
     <button id="native-probe" class="client-brand"><svg></svg>Native</button>
     <ytd-masthead><input id="search"><button id="search-icon-legacy">Search</button></ytd-masthead>
     <ytd-page-manager><ytd-browse>${['a', 'b', 'c'].map(id => `<ytd-rich-item-renderer><a id="thumbnail" href="/watch?v=${id}">${id}</a></ytd-rich-item-renderer>`).join('')}</ytd-browse></ytd-page-manager></body></html>` }));
-  await page.goto('https://www.youtube.com/feed/custom');
+  await page.route('https://www.youtube.com/youtubei/**', route => route.fulfill({ json: {
+    contents: ['a', 'b', 'c'].map(videoId => ({ videoRenderer: { videoId, title: { simpleText: videoId } } }))
+  } }));
+  await page.goto('https://www.youtube.com/');
+  await page.evaluate(() => { window.ytcfg = { get: key => key === 'INNERTUBE_CONTEXT' ? { client: { clientVersion: 'test' } } : undefined }; });
   for (const file of ['src/ui/theme.css', 'src/app/browse.css'])
     await page.addStyleTag({ content: readFileSync(new URL(`../${file}`, import.meta.url), 'utf8') });
   await page.evaluate(() => {
@@ -28,20 +32,20 @@ test('browse shadow isolates styles, fills the viewport, follows theme and clean
   assert.equal(await page.evaluate(() => document.querySelector('#ytg-browse-grid')), null, 'page selectors cannot reach the isolated tree');
   assert.deepEqual(await shell.boundingBox(), { x: 0, y: 0, width: 1280, height: 900 });
   assert.deepEqual(await shell.locator('.client-brand').evaluate(node => {
-    const style = getComputedStyle(node); return [style.color, style.fontSize];
-  }), ['rgb(15, 15, 15)', '20px']);
+    const style = getComputedStyle(node); return [style.color, style.fontFamily, style.fontStyle, style.fontSize, style.fontWeight, style.lineHeight, style.letterSpacing];
+  }), ['rgb(15, 15, 15)', 'monospace', 'italic', '17px', '500', '23px', '2px']);
   assert.equal(await shell.locator('.cards').evaluate(node => getComputedStyle(node).display), 'grid');
   const card = id => shell.locator(`[data-browse-id="video:${id}"]`);
-  const outline = id => card(id).locator('.card-cover').evaluate(node => getComputedStyle(node).outlineStyle);
+  const outline = id => card(id).evaluate(node => getComputedStyle(node).outlineStyle);
   await card('a').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await card('b').evaluate(node => node.classList.contains('ytg-selected')), true);
-  assert.equal(await outline('b'), 'solid', 'keyboard selection has a blue thumbnail frame');
+  assert.equal(await outline('b'), 'solid', 'keyboard selection frames the whole card');
   await page.evaluate(() => { window.testPad.buttons[15] = { pressed: true, value: 1 }; });
   await page.waitForFunction(() => document.documentElement.dataset.ytgInputMode === 'gamepad');
   await page.evaluate(() => { window.testPad.buttons[15] = { pressed: false, value: 0 }; });
   assert.equal(await card('c').evaluate(node => node.classList.contains('ytg-selected')), true);
-  assert.equal(await outline('c'), 'solid', 'gamepad navigation keeps the same blue frame after switching input');
+  assert.equal(await outline('c'), 'solid', 'gamepad navigation keeps the same card frame after switching input');
   const brand = shell.locator('.client-brand');
   await brand.evaluate(node => window.YTGamepad.focus(node));
   assert.equal(await brand.evaluate(node => getComputedStyle(node).outlineStyle), 'solid');

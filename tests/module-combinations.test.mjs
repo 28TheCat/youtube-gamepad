@@ -499,7 +499,7 @@ test('controller hints switch in open search and watch UI without disturbing inp
         query: input.value, cursor: [input.selectionStart, input.selectionEnd], focus: root.activeElement === window.controllerFocus,
         icon: (getComputedStyle(root.querySelector('#shortcuts [data-ytg-key="A"]'), '::before').maskImage !== 'none' ? getComputedStyle(root.querySelector('#shortcuts [data-ytg-key="A"]'), '::before').maskImage : getComputedStyle(root.querySelector('#shortcuts [data-ytg-key="A"]')).backgroundImage),
         aria: root.querySelector('#shortcuts [data-ytg-key="A"]').getAttribute('aria-label'),
-        fontSize: getComputedStyle(root.querySelector('#shortcuts [data-ytg-key="A"]')).fontSize };
+        indent: getComputedStyle(root.querySelector('#shortcuts [data-ytg-key="A"]')).textIndent };
     });
     assert.equal(result.confirm, confirm); assert.equal(result.remove, remove); assert.equal(result.search, search); assert.equal(result.back, back);
     assert.equal(result.watchConfirm, confirm); assert.ok(result.watchLabel.includes(confirm + ' to start adjusting'));
@@ -508,7 +508,7 @@ test('controller hints switch in open search and watch UI without disturbing inp
     const assets = controllerAssets(fileURLToPath(root));
     const original = readFileSync(new URL(assets.profiles[family].A, root)).toString('base64');
     assert.equal(result.icon, `url("data:image/svg+xml;base64,${original}")`);
-    assert.equal(result.aria, confirm); assert.equal(result.fontSize, '0px');
+    assert.equal(result.aria, confirm); assert.equal(result.indent, '-9999px');
     assert.deepEqual(await page.evaluate(async data => {
       const image = new Image(); image.src = data; await image.decode();
       return [image.naturalWidth, image.naturalHeight];
